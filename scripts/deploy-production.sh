@@ -100,4 +100,10 @@ for ((attempt=0; attempt<60; attempt++)); do
 done
 touch .runtime-migrated
 trap - ERR
+# A stopped legacy container with restart=always returns after a Docker daemon restart.
+for container in "${legacy[@]}"; do
+    if docker inspect "$container" >/dev/null 2>&1; then
+        docker update --restart=no "$container" >/dev/null
+    fi
+done
 echo 'Production application is healthy.'

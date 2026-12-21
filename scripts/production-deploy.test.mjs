@@ -148,3 +148,19 @@ test('server downloads and validates Caddy using the GHCR mirror published by Ac
   assert.ok(p.calls.some(a => a[0] === 'run' && a.includes(image)))
   assert.ok(!p.calls.some(a => a.includes('caddy:2.11.7-alpine')))
 })
+
+test('retires only the named legacy containers after the replacement is healthy', () => {
+  const p = run({ LEGACY_RUNNING: '1' })
+  assert.equal(p.status, 0, p.stderr)
+  const updates = p.calls.filter(a => a[0] === 'update')
+  assert.deepEqual(updates, legacy.map(name => ['update', '--restart=no', name]))
+  const gateway = p.calls.findIndex(a => a[0] === 'compose' && a.includes('up') && a.at(-1) === 'gateway')
+  assert.ok(gateway >= 0 && p.calls.findIndex(a => a[0] === 'update') > gateway)
+})
+
+test('a failed replacement keeps legacy restart policies available for rollback', () => {
+  const p = run({ FAIL_HEALTH: '1', LEGACY_RUNNING: '1' })
+  assert.notEqual(p.status, 0)
+  assert.ok(!p.calls.some(a => a[0] === 'update'))
+  assert.deepEqual(p.calls.filter(a => a[0] === 'start').map(a => a[1]), [...legacy].reverse())
+})

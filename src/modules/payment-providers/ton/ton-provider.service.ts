@@ -61,7 +61,9 @@ export class TonProviderService implements IPaymentProviderService {
 
     this.tonscanUrl = `https://${this.customConfigService.testnetEnabled ? 'testnet.' : ''}tonscan.org`
 
-    this.initWithdrawalWallet()
+    void this.initWithdrawalWallet().catch((error: Error) => {
+      this.logger.error('Withdrawal wallet initialization failed', error.message)
+    })
   }
 
   private async initWithdrawalWallet() {
@@ -80,7 +82,7 @@ export class TonProviderService implements IPaymentProviderService {
 
     this.withdrawalWalletKeyPair = keyPair
 
-    this.getSeqnoForWithdrawalWallet()
+    // Query the live seqno only when sending a transfer; RPC downtime must not crash startup.
   }
 
   public async getSeqnoForWithdrawalWallet() {

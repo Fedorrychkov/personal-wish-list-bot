@@ -5,7 +5,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends python3 make g+
 COPY package.json pnpm-lock.yaml ./
 RUN npm install --global pnpm@9.15.9 && HUSKY=0 pnpm install --frozen-lockfile
 COPY . .
-RUN npm run build:prod
+RUN npm run test:ton-startup && npm run build:prod
 RUN pnpm prune --prod --ignore-scripts
 
 FROM node:22-bookworm-slim
