@@ -25,6 +25,7 @@ import { FavoriteSceneModule } from './scenes/favorite/favorite.scene.module'
 import { GamesSceneModule } from './scenes/games/games.scene.module'
 import { FirestoreModule, TonConnectModule } from './services'
 import { BucketModule } from './services/bucket'
+import { TelegramPollingService } from './services/telegram-polling.service'
 
 const session = new LocalSession({ database: process.env.SESSION_DB_PATH || 'sessions.json' })
 
@@ -47,12 +48,7 @@ const session = new LocalSession({ database: process.env.SESSION_DB_PATH || 'ses
       imports: [ConfigModule],
       useFactory: (configService: ConfigService) => ({
         token: configService.get<string>('TELEGRAM_BOT_KEY'),
-        launchOptions: {
-          // webhook: {
-          //   domain: 'domain.tld',
-          //   path: '/secret-path',
-          // },
-        },
+        launchOptions: false,
         middlewares: [session.middleware()],
       }),
       inject: [ConfigService],
@@ -83,7 +79,7 @@ const session = new LocalSession({ database: process.env.SESSION_DB_PATH || 'ses
     PaymentProvidersModule,
   ],
   controllers: [],
-  providers: [],
+  providers: [TelegramPollingService],
 })
 export class AppModule {
   constructor(private readonly configService: ConfigService) {}
